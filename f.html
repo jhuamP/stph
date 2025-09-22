@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flores Para Tí</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to bottom, #1a1a2e, #16213e);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            text-align: center;
+            z-index: 20;
+            position: relative;
+        }
+        
+        .title {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            color: #FFD700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            font-weight: bold;
+        }
+        
+        .subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: #FFD700;
+        }
+        
+        .date {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: #fff;
+            font-weight: bold;
+        }
+        
+        .player-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .yt-player {
+            width: 100%;
+            height: 80px;
+            border: none;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .progress-container {
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress {
+            height: 100%;
+            width: 0%;
+            background: #FFD700;
+            border-radius: 5px;
+            transition: width 0.3s;
+        }
+        
+        .time {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .letter-button {
+            background: #FFD700;
+            color: #16213e;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+        }
+        
+        .letter-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.6);
+        }
+        
+        .letter-button:active {
+            transform: translateY(1px);
+        }
+        
+        /* Girasoles de fondo (emojis grandes) */
+        .sunflower {
+            position: absolute;
+            font-size: 80px;
+            z-index: 5;
+            opacity: 0.7;
+            animation: float 8s infinite ease-in-out;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            user-select: none;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(10deg);
+            }
+        }
+        
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s;
+        }
+        
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 15px;
+            padding: 30px;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.5s;
+            color: #333;
+            text-align: center;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+        
+        .close-button {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.8em;
+            color: #888;
+            cursor: pointer;
+            border: none;
+            background: none;
+            transition: color 0.2s;
+        }
+        
+        .close-button:hover {
+            color: #ff0000;
+        }
+        
+        .modal-title {
+            color: #ff8800;
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+        
+        /* Pestañas del modal */
+        .message-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .message-tab {
+            padding: 10px 20px;
+            background-color: #eee;
+            border: none;
+            border-radius: 20px;
+            margin: 0 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .message-tab.active {
+            background-color: #ffee00;
+            color: #333;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .modal-photo {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .love-message {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #555;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .gallery img {
+            width: 100%;
+            border-radius: 8px;
+            transition: transform 0.3s;
+        }
+        
+        .gallery img:hover {
+            transform: scale(1.05);
+        }
+        
+        /* Confeti */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #FFD700;
+            opacity: 0.7;
+            z-index: 1000;
+        }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            .title {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .date {
+                font-size: 1.5rem;
+            }
+            
+            .sunflower {
+                font-size: 60px;
+            }
+            
+            .message-tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .message-tab {
+                margin-bottom: 10px;
+                width: 80%;
+            }
+            
+            .gallery {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Contenedor principal -->
+    <div class="container">
+        <h1 class="title">Flores Para Tí</h1>
+        <h2 class="subtitle">🌻 Feliz 21 de septiembre 🌻</h2>
+        
+        <div class="player-container">
+            <!-- Reproductor de YouTube -->
+            <iframe class="yt-player" id="youtube-player" src="about:blank" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            
+            <div class="progress-container">
+                <div class="progress" id="progress"></div>
+            </div>
+            
+            <div class="time">
+                <span id="current-time">0:00</span>
+                <span id="duration">0:00</span>
+            </div>
+        </div>
+        
+        <button class="letter-button" id="openModalBtn">Abrir Carta</button>
+    </div>
+    
+    <!-- Modal con pestañas -->
+    <div id="loveModal" class="modal">
+        <div class="modal-content">
+            <button class="close-button" id="closeModalBtn">&times;</button>
+            <h2 style="color: #ff8800; margin-bottom: 20px;">Para Mi Amor</h2>
+            
+            <div class="message-tabs">
+                <button class="message-tab active" data-tab="message">Mensaje</button>
+                <button class="message-tab" data-tab="gallery">Galería</button>
+                <button class="message-tab" data-tab="memories">Recuerdos</button>
+            </div>
+            
+            <div id="messageContent" class="tab-content active">
+                <img src="Imagen de WhatsApp 2025-09-21 a las 19.15.24_71797dce.jpg" alt="Foto Sorpresa" class="modal-photo">
+                
+                <p class="love-message">
+                Stephanie mi amor :3 En este día especial, quiero recordarte lo mucho que significas para mí. 
+                Eres la luz de mis días y la razón de mi sonrisa. 
+                Espero que estas flores simbólicas te traigan tanta alegría como tú me traes a mí cada día.
+                </p>
+                
+                <p class="love-message">
+                    Te amo más de lo que las palabras pueden expresar. 
+                Gracias por ser tú y por estar a mi lado.
+                </p>
+            </div>
+            
+            <div id="galleryContent" class="tab-content">
+                <div class="gallery">
+                    <img src="i.jpg" alt="Foto 1">
+                    <img src="e.jpg" alt="Foto 2">
+                    <img src="o.jpg" alt="Foto 3">
+                    <img src="u.jpg" alt="Foto 4">
+                </div>
+            </div>
+            
+            <div id="memoriesContent" class="tab-content">
+                <p class="love-message">
+                   Mi amor :3 se que es un momento dificil para ti, pero quiero que sepas que estoy aqui para apoyarte y cuidarte en todo momento, sin mas solo quiero decirte estas palabras
+                </p><p class="love-message">
+                    Recuerdo la primera vez que te vi, no podía dejar de mirarte. y ahora puedo ser feliz contigo, cada momento a tu lado ha sido increíble.
+                </p>
+                
+                <p class="love-message">
+                    Nuestra primera cita, nuestra primera aventura juntos, todas esas noches de conversaciones interminables... Son recuerdos que atesoro en mi corazón.
+                </p>
+                
+                <p class="love-message">
+                    Y sé que lo mejor está por venir. Juntos podemos enfrentar cualquier cosa. Te amo hoy, mañana y siempre.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Crear girasoles de fondo (emojis)
+        function createSunflowers() {
+            const body = document.querySelector('body');
+            const numSunflowers = 25;
+            
+            for (let i = 0; i < numSunflowers; i++) {
+                const sunflower = document.createElement('div');
+                sunflower.className = 'sunflower';
+                sunflower.innerHTML = '🌻';
+                
+                // Posición aleatoria
+                const left = Math.random() * 100;
+                const top = Math.random() * 100;
+                sunflower.style.left = `${left}vw`;
+                sunflower.style.top = `${top}vh`;
+                
+                // Tamaño aleatorio (más grande)
+                const size = 60 + Math.random() * 80;
+                sunflower.style.fontSize = `${size}px`;
+                
+                // Rotación inicial aleatoria
+                sunflower.style.transform = `rotate(${Math.random() * 360}deg)`;
+                
+                // Retraso de animación aleatorio
+                sunflower.style.animationDelay = `${Math.random() * 5}s`;
+                sunflower.style.animationDuration = `${6 + Math.random() * 6}s`;
+                
+                body.appendChild(sunflower);
+            }
+        }
+        
+        // Cargar video de YouTube
+        function loadYouTubeVideo() {
+            // ID del video de YouTube proporcionado
+            const videoId = 'S7gMzYqXIZc';
+            
+            const player = document.getElementById('youtube-player');
+            player.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1&controls=0&modestbranding=1&rel=0`;
+        }
+        
+        // Función para crear confeti
+        function createConfetti() {
+            const colors = ['#FFD700', '#FFA500', '#FF8C00', '#FF6347', '#FF4500'];
+            const container = document.querySelector('body');
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = `${Math.random() * 100}%`;
+                confetti.style.top = `${-10}%`;
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.width = `${5 + Math.random() * 8}px`;
+                confetti.style.height = confetti.style.width;
+                
+                container.appendChild(confetti);
+                
+                // Animación
+                const animation = confetti.animate([
+                    { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translateY(${window.innerHeight + 100}px) rotate(${360 + Math.random() * 360}deg)`, opacity: 0 }
+                ], {
+                    duration: 2000 + Math.random() * 3000,
+                    easing: 'cubic-bezier(0.1, 0.2, 0.8, 0.9)'
+                });
+                
+                animation.onfinish = () => {
+                    confetti.remove();
+                };
+            }
+        }
+        
+        // Funcionalidad del modal y pestañas
+        const modal = document.getElementById('loveModal');
+        const openModalBtn = document.getElementById('openModalBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const messageTabs = document.querySelectorAll('.message-tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        openModalBtn.addEventListener('click', () => {
+            modal.classList.add('active');
+            createConfetti();
+        });
+        
+        closeModalBtn.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+        
+        // Cerrar modal al hacer clic fuera
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+            }
+        });
+        
+        // Lógica para las pestañas
+        messageTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // Activar pestaña
+                messageTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Mostrar contenido correspondiente
+                tabContents.forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                document.getElementById(tabId + 'Content').classList.add('active');
+            });
+        });
+        
+        // Inicializar
+        window.addEventListener('load', () => {
+            createSunflowers();
+            loadYouTubeVideo();
+        });
+    </script>
+</body>
+</html>
